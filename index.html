@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Surprise 🌷</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      background-color: #fff9f4;
+      color: #3d232a;
+    }
+    .font-script { font-family: 'Dancing Script', cursive; }
+    .font-hand { font-family: 'Caveat', cursive; }
+    .font-serif-editorial { font-family: 'Fraunces', Georgia, serif; }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+      transition: opacity 0.55s ease, transform 0.55s ease;
+      will-change: opacity, transform;
+    }
+    .stage.hidden-stage {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.97);
+    }
+
+    #stage-lock {
+      background:
+        radial-gradient(circle at 18% 20%, rgba(255, 205, 224, 0.85), transparent 45%),
+        radial-gradient(circle at 84% 78%, rgba(226, 214, 255, 0.78), transparent 48%),
+        linear-gradient(145deg, #fff6f8 0%, #fdebf2 50%, #f7f0ff 100%);
+    }
+
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .washi-tape {
+      position: absolute;
+      height: 22px;
+      width: 82px;
+      background: rgba(244, 166, 184, 0.65);
+      border-left: 1px dashed rgba(122, 46, 67, 0.28);
+      border-right: 1px dashed rgba(122, 46, 67, 0.28);
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    @keyframes orbitSparkle {
+      0%, 100% { transform: translate3d(0px, 0px, 0) scale(0.95) rotate(-4deg); }
+      50% { transform: translate3d(0px, -11px, 0) scale(1.06) rotate(5deg); }
+    }
+    .sparkle-heart {
+      animation: orbitSparkle var(--dur, 4.2s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      will-change: transform;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .shake { animation: shake 0.4s ease; }
+
+    #stage-book {
+      background: linear-gradient(145deg, #fff1f5 0%, #fce7f3 50%, #f5f3ff 100%);
+    }
+    .book-paper {
+      background-color: #fffdf9;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 31px,
+        #f3dce4 32px
+      );
+      height: 500px;
+      overflow: hidden;
+      box-shadow:
+        0 20px 50px rgba(190, 24, 93, 0.16),
+        inset 12px 0 24px -10px rgba(190, 24, 93, 0.12);
+    }
+    @media (min-width: 640px) {
+      .book-paper { height: 560px; }
+    }
+    @keyframes pageFlipIn {
+      0% { opacity: 0.4; transform: perspective(900px) rotateY(-10deg) scale(0.98); }
+      100% { opacity: 1; transform: perspective(900px) rotateY(0deg) scale(1); }
+    }
+    .page-flip { animation: pageFlipIn 0.32s ease; }
+
+    #stage-flower {
+      background: radial-gradient(circle at 50% 35%, #2a0a24 0%, #120412 55%, #050108 100%);
+    }
+    #flower-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    #flower-canvas:active { cursor: grabbing; }
+
+    input[type="range"] { accent-color: #ec4899; }
+
+    @keyframes clickPopRing {
+      0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.35); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.9); }
+    }
+    @keyframes clickSparkleFly {
+      0% { opacity: 1; transform: translate(-50%, -50%) translate(0, 0) scale(0.5) rotate(0deg); }
+      100% { opacity: 0; transform: translate(-50%, -50%) translate(var(--dx, 0px), var(--dy, 0px)) scale(1.15) rotate(var(--rot, 45deg)); }
+    }
+    .click-burst-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9998;
+      overflow: hidden;
+    }
+    .click-ring {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      border: 2.5px solid rgba(236, 72, 153, 0.85);
+      box-shadow: 0 0 12px rgba(244, 114, 182, 0.55);
+      animation: clickPopRing 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .click-spark {
+      position: absolute;
+      font-size: 14px;
+      line-height: 1;
+      color: #ec4899;
+      text-shadow: 0 2px 8px rgba(244, 114, 182, 0.5);
+      animation: clickSparkleFly 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sparkle-heart, .page-flip, .shake, .click-ring, .click-spark { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+  <div id="click-burst-layer" class="click-burst-layer" aria-hidden="true"></div>
+
+
+  <section id="stage-lock" class="stage p-4">
+    <div class="relative z-10 w-full max-w-md">
+      <svg class="sparkle-heart pointer-events-none absolute -top-9 -left-6 h-10 w-10 text-rose-400 drop-shadow" style="--dur:3.8s;--delay:-0.4s" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M18 31C11 26.2 5 21.3 5 14.5C5 10.6 8.1 7.5 12 7.5C14.7 7.5 16.9 8.9 18 11C19.1 8.9 21.3 7.5 24 7.5C27.9 7.5 31 10.6 31 14.5C31 21.3 25 26.2 18 31Z" fill="#f472b6" stroke="#be185d" stroke-width="1.8"/>
+        <path d="M28 5L29 8L32 9L29 10L28 13L27 10L24 9L27 8Z" fill="#fde047"/>
+      </svg>
+      <svg class="sparkle-heart pointer-events-none absolute -top-7 right-2 h-9 w-9 text-pink-400" style="--dur:4.6s;--delay:-1.7s" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M18 30C12 25.8 7 21.4 7 15.2C7 11.7 9.8 9 13.2 9C15.5 9 17.2 10.2 18 12C18.8 10.2 20.5 9 22.8 9C26.2 9 29 11.7 29 15.2C29 21.4 24 25.8 18 30Z" fill="#fda4af" stroke="#9f1239" stroke-width="1.7"/>
+        <circle cx="9" cy="7" r="2" fill="#fff1f2"/>
+      </svg>
+      <svg class="sparkle-heart pointer-events-none absolute top-1/2 -left-10 h-8 w-8 text-fuchsia-300" style="--dur:4.1s;--delay:-2.3s" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M16 27L7 19C4.5 16.5 4.5 12.2 7 9.8C9.3 7.6 13.1 7.8 16 11C18.9 7.8 22.7 7.6 25 9.8C27.5 12.2 27.5 16.5 25 19L16 27Z" fill="#f9a8d4" stroke="#be185d" stroke-width="1.6"/>
+      </svg>
+      <svg class="sparkle-heart pointer-events-none absolute -bottom-7 -right-5 h-10 w-10 text-rose-300" style="--dur:4.9s;--delay:-1.1s" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M18 31C11 26.2 5 21.3 5 14.5C5 10.6 8.1 7.5 12 7.5C14.7 7.5 16.9 8.9 18 11C19.1 8.9 21.3 7.5 24 7.5C27.9 7.5 31 10.6 31 14.5C31 21.3 25 26.2 18 31Z" fill="#fb7185" stroke="#881337" stroke-width="1.7"/>
+        <path d="M8 6L8.8 8.2L11 9L8.8 9.8L8 12L7.2 9.8L5 9L7.2 8.2Z" fill="#fef08a"/>
+      </svg>
+
+      <div id="lock-card" class="relative rounded-3xl border-2 border-rose-200/90 bg-white/85 backdrop-blur-xl p-7 sm:p-9 text-center shadow-2xl shadow-rose-200/60">
+        <div class="washi-tape -top-2.5 left-7 -rotate-6 rounded-sm"></div>
+        <div class="washi-tape -top-2.5 right-7 rotate-6 rounded-sm" style="background:rgba(252,229,168,0.78)"></div>
+
+        <div class="mx-auto mb-3 inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3.5 py-1 text-xs font-semibold text-rose-600">
+          <span>Hello my future wife</span>
+        </div>
+
+        <h1 class="font-script text-4xl sm:text-5xl font-bold text-rose-600">Happy Birthday!❤️</h1>
+        <p class="mt-1 text-sm text-rose-400 font-medium">Enter our special date to open your book</p>
+
+        <form id="login-form" autocomplete="off" class="mt-6 space-y-3">
+          <div class="relative">
+            <input
+              type="password"
+              id="password-input"
+              placeholder="DD-MM-YYYY"
+              maxlength="32"
+              required
+              class="w-full rounded-2xl border-2 border-rose-200 bg-rose-50/50 px-4 py-3.5 pr-16 text-center text-lg font-semibold text-rose-700 placeholder-rose-300 outline-none focus:border-rose-400 focus:ring-4 focus:ring-rose-200/60 transition"
+            />
+            <button
+              type="button"
+              id="toggle-visibility"
+              class="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2.5 py-1 text-xs font-semibold text-rose-500 hover:bg-rose-100 transition cursor-pointer"
+            >
+              Show
+            </button>
+          </div>
+          <p class="text-[11px] uppercase tracking-[0.24em] text-rose-400/80 font-semibold">
+            The day two hearts stopped wondering and chose their forever.
+          </p>
+          <button
+            type="submit"
+            class="w-full rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 active:scale-[0.98] py-3.5 text-white font-bold text-base shadow-lg shadow-rose-200 transition cursor-pointer"
+          >
+            Open what I made for you 
+          </button>
+          <p id="error-msg" class="min-h-[20px] text-sm font-medium text-rose-500 pt-1"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="stage-book" class="stage hidden-stage p-3 sm:p-6">
+    <div class="w-full max-w-xl flex flex-col items-center gap-3.5">
+      <div class="w-full flex items-center justify-between px-1">
+        <span class="font-script text-2xl sm:text-3xl font-bold text-rose-600">Our Little Book</span>
+        <button
+          id="jump-100-btn"
+          type="button"
+          class="rounded-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-md shadow-pink-200 transition active:scale-95 cursor-pointer"
+        >
+          Go to Page 100 🌷
+        </button>
+      </div>
+
+      <div class="w-full rounded-3xl bg-gradient-to-br from-rose-300 via-pink-300 to-fuchsia-300 p-2.5 sm:p-3.5 shadow-2xl shadow-pink-300/50">
+        <div id="book-page" class="book-paper relative w-full rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+          <div class="absolute top-0 right-6 w-6 h-12 bg-gradient-to-b from-rose-500 to-pink-500 rounded-b-md shadow-md"></div>
+          <div class="flex shrink-0 items-center justify-between border-b border-pink-100 pb-2 pr-10">
+            <span id="page-tag" class="text-xs font-semibold uppercase tracking-widest text-rose-400"></span>
+            <span id="page-badge" class="text-xs font-bold text-rose-500">Page 1 / 100</span>
+          </div>
+          <div id="page-content" class="my-auto w-full overflow-hidden py-3 text-center"></div>
+          <div class="flex shrink-0 items-center justify-between text-xs text-rose-400 pt-2">
+            <span></span>
+            <span>♥</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-full flex items-center gap-3 bg-white/75 backdrop-blur-md rounded-2xl p-3.5 border border-white/80 shadow-lg shadow-pink-100">
+        <button id="prev-page-btn" type="button" class="rounded-xl bg-pink-100 hover:bg-pink-200 disabled:opacity-40 text-rose-600 font-semibold px-4 py-2 text-sm transition cursor-pointer">Prev</button>
+        <input id="page-slider" type="range" min="1" max="100" value="1" class="flex-1 cursor-pointer" />
+        <button id="next-page-btn" type="button" class="rounded-xl bg-pink-100 hover:bg-pink-200 text-rose-600 font-semibold px-4 py-2 text-sm transition cursor-pointer">Next</button>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="stage-flower" class="stage hidden-stage">
+    <canvas id="flower-canvas"></canvas>
+    <div class="fixed top-4 left-4 right-4 z-10 flex items-start justify-between pointer-events-none gap-2">
+      <p class="text-xs uppercase tracking-widest text-pink-300/85 font-semibold">Page 100 • Language of Love</p>
+      <div class="flex flex-wrap justify-end gap-2 pointer-events-auto">
+        <button id="zoom-in-btn" type="button" class="rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-pink-200/30 px-3 py-1.5 text-xs sm:text-sm font-semibold text-pink-100 transition active:scale-95 cursor-pointer">+</button>
+        <button id="zoom-out-btn" type="button" class="rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-pink-200/30 px-3 py-1.5 text-xs sm:text-sm font-semibold text-pink-100 transition active:scale-95 cursor-pointer">−</button>
+        <button id="replay-bloom-btn" type="button" class="rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-pink-200/30 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-pink-100 transition active:scale-95 cursor-pointer">Replay Bloom ✨</button>
+        <button id="back-to-book-btn" type="button" class="rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-pink-200/30 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-pink-100 transition active:scale-95 cursor-pointer">Back to Book</button>
+      </div>
+    </div>
+    <div class="fixed bottom-5 left-4 right-4 z-10 text-center pointer-events-none">
+      <p class="font-script text-2xl sm:text-3xl text-pink-200 drop-shadow-[0_0_12px_rgba(244,114,182,0.8)]">
+        Love has no language, yet every language knows how to express it. 🌷
+      </p>
+      <p id="flower-hint" class="text-xs text-pink-300/70 mt-1"></p>
+    </div>
+  </section>
+
+  <script>
+    const CORRECT_PASSWORD = '19-09-2026';
+
+    const stageLock = document.getElementById('stage-lock');
+    const stageBook = document.getElementById('stage-book');
+    const stageFlower = document.getElementById('stage-flower');
+    const lockCard = document.getElementById('lock-card');
+    const loginForm = document.getElementById('login-form');
+    const passwordInput = document.getElementById('password-input');
+    const toggleVisibility = document.getElementById('toggle-visibility');
+    const errorMsg = document.getElementById('error-msg');
+
+    const bookPage = document.getElementById('book-page');
+    const pageTag = document.getElementById('page-tag');
+    const pageBadge = document.getElementById('page-badge');
+    const pageContent = document.getElementById('page-content');
+    const pageSlider = document.getElementById('page-slider');
+    const prevPageBtn = document.getElementById('prev-page-btn');
+    const nextPageBtn = document.getElementById('next-page-btn');
+    const jump100Btn = document.getElementById('jump-100-btn');
+
+    const flowerCanvas = document.getElementById('flower-canvas');
+    const flowerCtx = flowerCanvas.getContext('2d');
+    const replayBloomBtn = document.getElementById('replay-bloom-btn');
+    const backToBookBtn = document.getElementById('back-to-book-btn');
+    const zoomInBtn = document.getElementById('zoom-in-btn');
+    const zoomOutBtn = document.getElementById('zoom-out-btn');
+    const flowerHint = document.getElementById('flower-hint');
+
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    passwordInput.addEventListener('input', () => { errorMsg.textContent = ''; });
+    toggleVisibility.addEventListener('click', () => {
+      const hidden = passwordInput.type === 'password';
+      passwordInput.type = hidden ? 'text' : 'password';
+      toggleVisibility.textContent = hidden ? 'Hide' : 'Show';
+    });
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (passwordInput.value.trim() === CORRECT_PASSWORD) {
+        passwordInput.value = '';
+        passwordInput.type = 'password';
+        toggleVisibility.textContent = 'Show';
+        stageLock.classList.add('hidden-stage');
+        stageBook.classList.remove('hidden-stage');
+        renderBookPage(1);
+      } else {
+        errorMsg.textContent = 'Hmm, not quite that date 💗';
+        lockCard.classList.remove('shake');
+        void lockCard.offsetWidth;
+        lockCard.classList.add('shake');
+      }
+    });
+
+    const POEMS = [
+      { title: 'Pehla Panna', tag: 'Poem', poem: ['Shoro ke beech bhi tera naam chupke se muskurata hai,', 'Waqt ki bheed mein tera chehra ek alag hi nasha laata hai,', 'Log kehte hai badal jaati hai waade aur kasmein,', 'Par teri aankhon ka sukoon aaj bhi dil ko sambhalata hai'] },
+      { title: 'Subah Ki Chaai', tag: 'Poem', poem: ['Chhoti si baat pe bhi jab tu aankhein churaati hai,', 'Subah ki pehli dhoop tere naam se aati hai,', 'Duniya ke saare hisaab-kitaab ek taraf sahi,', 'Teri ek hansi meri saari thakan mitaati hai'] },
+      { title: 'Blossom Branch', tag: 'Poem', poem: ['Shaakhon pe khili yeh gulabi pankhuriyaan kya kehti hai,', 'Bina bole bhi tere dil ki baatein mujhse kehti hai,', 'Hawa ka har jhonka unhe choo kr guzar jaata hai,', 'Aur mera dil bas tere naam pe hi thehar jaata hai'] },
+      { title: 'Khamosh Waade', tag: 'Poem', poem: ['Har rishte ko lafzon ki zaroorat nahi hoti,', 'Kuch mohabbat bina kahe bhi poori hoti hai,', 'Tu saath ho to raaste khud hi raah bana lete hai,', 'Warna to manzil bhi paas hoke doori hoti hai'] },
+      { title: 'River & Boat', tag: 'Poem', poem: ['Paani ki lehron pe jab teri hansi behti hai,', 'Kashti bhi jaise kisi purane geet mein rehti hai,', 'Kinare ki khamoshi mein tera saaya dikhta hai,', 'Har mod pe mera dil bas tujhe hi likhta hai'] },
+      { title: 'Chhoti Khwahishein', tag: 'Poem', poem: ['Mujhe mehenge tohfo ka koi shokh nahi,', 'Bas tera waqt mil jaaye to sab sahi,', 'Raat ke sannate mein teri aahat kaafi hai,', 'Har gam ke badle teri ek muskaan kaafi hai'] },
+      { title: 'Baarish Ki Boondein', tag: 'Poem', poem: ['Bheegi sadkon pe jab tera zikr aata hai,', 'Har qatra ek naya geet sunata hai,', 'Chhatri ke neeche bhi dil bheeg jaata hai,', 'Jab tera naam hothon pe muskurata hai'] },
+      { title: 'Chaandni Raat', tag: 'Poem', poem: ['Taaron ke beech bhi tu sabse khaas lagti hai,', 'Door hokr bhi har pal paas lagti hai,', 'Neend aati nahi jab tak baat na ho teri,', 'Teri awaaz se hi roshan hai raat meri'] },
+      { title: 'Chhoti Si Muskaan', tag: 'Poem', poem: ['Teri aankhon ka sukoon lafzon mein bayaa nahi hota,', 'Tere jaisa haseen khwaab har kisi ke naseeb mein nahi hota,', 'Teri ek muskurahat se roshan ho jaati hai meri duniya,', 'Warna har haseen manzar mein itna noor nahi hota'] },
+      { title: 'Safar Ka Humsafar', tag: 'Poem', poem: ['Har safar khoobsurat ho, agar tera saath rahe,', 'Har mushkil aasaan ho, agar tera haath rahe,', 'Na manzilon ki fikar ho, na raaston ka darr,', 'Bas tu mere sang rahe, umr bhar'] },
+      { title: 'Dhoop Ki Chaadar', tag: 'Poem', poem: ['Sard hawaao mein tera khayal garm lagta hai,', 'Tere bina guzra har lamha narm lagta hai,', 'Tu saath ho to patjhad bhi bahaar ban jaaye,', 'Mera har din tere naam se pyaar ban jaaye.'] },
+      { title: 'Kagaz Ki Kashti', tag: 'Poem', poem: ['Kuch raaste abhi saath chalne baaki hai,', 'Kuch khwaab abhi milkar bunne baaki hai,', 'Na manzil ki jaldi, na waqt ka sawaal rahe,', 'Bas har mod par tera mera saath rahe'] },
+      { title: 'Aankhon Ka Tara', tag: 'Poem', poem: ['Aaina bhi aaj tujhe dekh kr sharmaaya hai,', 'Tere chehre pe noor kuch zyada hi aaya hai,', 'Main kya likhu teri saadgi ke baare mein,', 'Har shabd ne tera hi roop paaya hai.'] },
+      { title: 'Raat Ki Rani', tag: 'Poem', poem: ['Raat dhalti hai, magar khayaal tera rehta hai,', 'Chaand badalta hai, par sawaal tera rehta hai,', 'Kitni bhi doori ho darmiya humare,', 'Har khamoshi mein zikr tera rehta hai'] },
+      { title: 'Pehli Nazar', tag: 'Poem', poem: ['Woh pehli mulaqat aaj bhi taaza hai,', 'Har ek baat mein tera andaaz nirala hai,', 'Waqt ke pannon pe likha hai yeh fasana,', 'Mera har kal ab tere saath hi bitana'] },
+      { title: 'Hothon Ki Khamoshi', tag: 'Poem', poem: ['Bina kuch kahe bhi tu sab samajh jaati hai,', 'Meri uljhi saansein suljha jaati hai,', 'Duniya ke shor mein ek tera hi geet hai,', 'Tu hi meri haar hai, tu hi meri jeet hai'] },
+      { title: 'Gali Ka Mod', tag: 'Poem', poem: ['Kuch baatein hai jo labon tak aati nahi,', 'Kuch yaadein hai jo dil se jaati nahi,', 'Faasle toh waqt ke saath badh bhi jaate hai,', 'Par kuch mohabbatein kabhi kam ho paati nahi'] },
+      { title: 'Mitti Ki Khushboo', tag: 'Poem', poem: ['Pehli baarish mein jo mehak uthti hai,', 'Woh teri baaton ki tarah mehekti hai,', 'Tera zikr aaye toh mausam badal jaata hai,', 'Sukha sa dil bhi phir se khil jaata hai'] },
+      { title: 'Shaam Ka Rang', tag: 'Poem', poem: ['Suraj doobta hai to rang gulabi hota hai,', 'Mera har khwab tere naam se shuru hota hai,', 'Din bhar ki bhaag-daud ke baad aakhir,', 'Teri ek awaaz se sab theek hota hai'] },
+      { title: 'Choodiyon Ki Khanka', tag: 'Poem', poem: ['Tere haatho ki woh halki si khanak,', 'Har ek khamoshi bhi ek dhun si lagti hai,', 'Kuch pal tere saath yuuhi nhi guzar jaaye', 'Jaise waqt ko bhi thaharne ki wajah mil jaaye'] },
+      { title: 'Bina Kaho', tag: 'Poem', poem: ['Kuch ehsaas lafzon mein dhal nahi paate hai,', 'Kuch khayaal aankhon se bayaan ho jaate hai,', 'Tera zikr ho toh har baat haseen lagti hai,', 'Kuch khaamoshiyan bhi kitni khoobsurat lagti hai'] },
+      { title: 'Dooriyon Ka Dard', tag: 'Poem', poem: ['Fasle badhne se mohabbat kam nahi hoti,', 'Tere bina yeh shaam kabhi tham nahi hoti,', 'Main har raat tujhe duaon mein maangta hu,', 'Teri khushi se badhkar kuch chahta nahi hu'] },
+      { title: 'Meethi Yaadein', tag: 'Poem', poem: ['Purani tasveeron mein bhi jaan aa jaati hai,', 'Jab teri hansi unme nazar aa jaati hai,', 'Woh guzre hue pal phir kareeb lagne lagte hai,', 'Aur beete hue din bhi haseen lagne lagte hai'] },
+      { title: 'Sitaron Ki Baarat', tag: 'Poem', poem: ['Aasman ke taare bhi tujhse jalte hai,', 'Tere aage chaand ke rang dhalte hai,', 'Tu jahan chale wahan roshni ho jaaye,', 'Meri har subah teri hansi se saj jaaye'] },
+      { title: 'Ek Chhota Sa Ghar', tag: 'Poem', poem: ['Khayalon mein ek chhota sa ghar banaya hai,', 'Jisme maine sirf tera naam basaya hai,', 'Jahan har subah ho khushiyon ki bahaar,', 'Aur har shaam ho apna sa pyaar'] },
+      { title: 'Paagal Dil', tag: 'Poem', poem: ['Yeh dil bhi bada zidddi ho gaya hai,', 'Tere peeche har pal kho gaya hai,', 'Samjhata hu isey sau baar main lekin,', 'Har dhadkan pe tera hi naam aaya hai'] },
+      { title: 'Khuli Kitaab', tag: 'Poem', poem: ['Tere saamne main khuli kitaab sa rehta hu,', 'Har baat mein tera hi zikr karta rehta hu,', 'Tu padhe toh har panna muskurane lage,', 'Mera har lafz bas teri kahaani sunaane lage'] },
+      { title: 'Nayi Subah', tag: 'Poem', poem: ['Har naya din tere chehre pe noor laaye,', 'Teri har subah naye khwaab sajaaye,', 'Waqt ke saath bas itna badalta rahe,', 'Mera ishq har guzarte din aur gehra hota rahe'] },
+      { title: 'Hawa Ka Jhonka', tag: 'Poem', poem: ['Zulfon se teri jab hawa guzar jaati hai,', 'Apne sang teri khushboo le aati hai,', 'Main aankhein moond kr woh lamha jee leta hu,', 'Jaise har saans mein tujhko mehsoos kr leta hu'] },
+      { title: 'Chupke Se', tag: 'Poem', poem: ['Chupke se teri tasveer ko dekh muskuraata hu,', 'Har baar tujhe pehle se zyada chaahne lag jaata hu,', 'Teri muskurahat mein kuch aisa asar hai,', 'Tu saath ho toh har lamha khoobsurat safar hai'] },
+      { title: 'Roshni Ki Kiran', tag: 'Poem', poem: ['Teri maujoodgi se har manzar nikhar jaata hai,', 'Tere saath har lamha yaadgaar ban jaata hai,', 'Na chaahiye koi wajah khush rehne ke liye,', 'Tera saath hi kaafi hai muskuraane ke liye'] },
+      { title: 'Khwabon Ka Shehar', tag: 'Poem', poem: ['Raat ke khwaabon mein tu yu hi chali aati hai,', 'Apne sang jaane kitni khushiyaan le aati hai,', 'Subah bhi tere khayaalo mein hi dhal jaati hai,', 'Lagta hai meri har dua tujh tak pahunch jaati hai'] },
+      { title: 'Bheegi Palkein', tag: 'Poem', poem: ['Teri hasi se har mausam mehek jaata hai,', 'Tere saath har lamha haseen ban jaata hai,', 'Teri khushi se hi meri duniya roshan rahe,', 'Yeh apna sa rishta yunhi har pal gehra rahe'] },
+      { title: 'Waqt Ki Lehar', tag: 'Poem', poem: ['Waqt ki lehron mein har pal dhalta rahe,', 'Tera mera saath uhi chalta rahe,', 'Har guzra lamha ek yaad ban jaaye,', 'Aur har naya pal tere sang muskuraaye'] },
+      { title: 'Dil Ka Kinara', tag: 'Poem', poem: ['Tere sang har lehar bhi khoobsurat lagti hai,', 'Har mushkil raah bhi aasaan si lagti hai,', 'Na manzil ki fikr, na raaston ka sahaara hai,', 'Tera saath hi toh mere safar ka kinara hai.'] },
+      { title: 'Phoolon Ki Chaadar', tag: 'Poem', poem: ['Teri hansi se har gulshan khil jaaye,', 'Teri khushboo se har mausam mehak jaaye,', 'Tere sang har din ek nayi bahaar ho,', 'Aur har janam mein tera hi saath ho'] },
+      { title: 'Aawaz Ka Jaadoo', tag: 'Poem', poem: ['Teri awaaz sun kr sab tham jaata hai,', 'Gusse ka mausam bhi narm pad jaata hai,', 'Ek aawaz mein duniya badal jaati hai,', 'Jab tu dheere se mera naam bulati hai'] },
+      { title: 'Sada Ki Dua', tag: 'Poem', poem: ['Haath utha kr bs yahi dua maangi hai,', 'Tere labon pe hamesha muskaan maangi hai,', 'Khuda teri zindagi khushiyon se yu sajaaye,', 'Har khwaab tera poora ho, har dua rang laaye'] },
+      { title: 'Gulabi Lamhe', tag: 'Poem', poem: ['Gulabi si shaam ho aur tera saath ho,', 'Mere haatho mein tera narm sa haath ho,', 'Dheemi si baatein ho, mohabbat ka samaa ho,', 'Har guzarta lamha bas tere naam ho'] },
+      { title: 'Meri Duniya', tag: 'Poem', poem: ['Log puchte hai, sukoon kahan milta hai,', 'Main kehta hu, jahaan tera saath milta hai,', 'Na kal ki fikr ho, na aane wale kal ka sawaal,', 'Tere saath khoobsurat lagta hai har ek khayaal.'] },
+      { title: 'Shabnam Ki Boond', tag: 'Poem', poem: ['Patton pe chamakti shabnam jaisi ho,', 'Subah ki pehli kiran jaisi ho,', 'Teri hansi mein ek alag sa noor hai,', 'Tu jaisi hai, bs wahi tera guroor hai'] },
+      { title: 'Bina Shart', tag: 'Poem', poem: ['Mohabbat mein kabhi koi shart nahi rakhi,', 'Tujhse kabhi kisi baat ki zid nahi rakhi,', 'Waqt chahe badle ya badal jaaye halaat,', 'Tere liye hamesha wahi rahege mere jazbaat'] },
+      { title: 'Chand Ka Tukda', tag: 'Poem', poem: ['Chaand se bhi haseen lagti hai tu,', 'Mere har khwaab mein basi lagti hai tu,', 'Teri ek jhalak se chehra khil jaata hai,', 'Tera khayaal bhi dil ko muskuraata hai'] },
+      { title: 'Geet Purana', tag: 'Poem', poem: ['Ek purana geet phir labon pe aaya,', 'Uski har dhun ne tera khayaal dilaya,', 'Har sur mein tera ehsaas sa mil gaya,', 'Jaise beeta hua kal phir se jee liya'] },
+      { title: 'Chhoti Si Baat', tag: 'Poem', poem: ['Chhoti si baat pe ruth jaana tera,', 'Phir halki si hansi se maan jaana tera,', 'Yeh adaayein hi to dil jeet leti hai,', 'Mere har din ko rangeen kar deti hai'] },
+      { title: 'Saansein', tag: 'Poem', poem: ['Saansein chalti hai to tera naam leti hai,', 'Har subah teri khairiyat puchti hai,', 'Tu dur ho to bhi paas lagti hai,', 'Teri yaad har pal saath chalti hai'] },
+      { title: 'Umeed Ka Diya', tag: 'Poem', poem: ['Thak jaata hu jab main safar mein,', 'Teri yaad ek diya jala deti hai,', 'Phir chal padta hu nayi himmat ke saath,', 'Kyunki tu hai mere khwabon ke saath'] },
+      { title: 'Aankhon Ki Baat', tag: 'Poem', poem: ['Aankhon hi aankhon mein iqraar hota hai,', 'Bina bole bhi saccha pyar hota hai,', 'Teri nazron se har baat samajh aati hai,', 'Khamoshi bhi teri ek kahaani suna jaati hai'] },
+      { title: 'Bahaar Ka Mausam', tag: 'Poem', poem: ['Jaha tu ho waha bahaar aati hai,', 'Sookhi daaliyon pe bhi kaliyaan aati hai,', 'Mera dil bhi ek baagh ban jaata hai,', 'Jab tera naam mere labon pe aata hai'] },
+      { title: 'Khwab Sach', tag: 'Poem', poem: ['Khwab dekhe the jo kabhi akele,', 'Aaj unhe tere saath jeena hai,', 'Jo khwaab kabhi dekhe the chupke se,', 'Ab unhe tere sang haqeeqat mein jeena hai'] },
+      { title: 'Noorani Shaam', tag: 'Poem', poem: ['Shaam ki hawa mein tera zikr hai,', 'Har ek pal mein teri fikr hai,', 'Main khush hu ki tu meri zindagi mein hai,', 'Yeh ehsaas hi sabse badi khushi hai'] },
+      { title: 'Tere Naam', tag: 'Poem', poem: ['Har panne pe tera naam likha hai,', 'Har dua mein tera salaam likha hai,', 'Waqt badle to bhi yeh likhawat na mite,', 'Mera ishq hamesha uhi khile'] },
+      { title: 'Dil Ki Kitab', tag: 'Poem', poem: ['Kitabon ke pannon mein raaz chhipe hai,', 'Sabse khoobsurat din tere saath likhe hai,', 'Jab bhi padhta hu dil bhar aata hai,', 'Tera pyaar har baar jeet jaata hai'] },
+      { title: 'Sukoon Ka Pal', tag: 'Poem', poem: ['Bheed mein bhi ek kona mil jaata hai,', 'Jab tera khayal dil mein aa jaata hai,', 'Woh ek pal sab kuch bhula deta hai,', 'Aur mujhe phir se muskura deta hai'] },
+      { title: 'Meri Muskaan', tag: 'Poem', poem: ['Kabhi uhi tera khayaal aa jaata hai,', 'Chehre pe ek sukoon sa chhaa jaata hai,', 'Teri hansi ka asar kuch aisa rehta hai,', 'Dil har baar tujhe dekhne ko kehta hai'] },
+      { title: 'Rang Birange Din', tag: 'Poem', poem: ['Tere saath har din ek tyohar lagta hai,', 'Har mod pe ek naya iqraar lagta hai,', 'Tere sang har mausam rangeen sa lage,', 'Jaise zindagi har din naya rang bhare'] },
+      { title: 'Khamosh Mohabbat', tag: 'Poem', poem: ['Shor nahi hai is pyar mein kahi,', 'Bas gehraai hai aur kuch nahi,', 'Tu samajh jaaye to sab poora hai,', 'Tere bina har lamha adhoora hai'] },
+      { title: 'Aakhri Safar', tag: 'Poem', poem: ['Umr bhar ka saath maanga hai tujhse,', 'Har khushi aur har baat maangi hai tujhse,', 'Aaj ke din bas yahi kehna hai,', 'Mera har kal tere saath rehna hai'] },
+      { title: 'Ek Khaas Wajah', tag: 'Poem', poem: ['Tere hone se meri duniya haseen lagti hai,', 'Teri har ek ada dil ke kareeb lagti hai,', 'Tere saath har chhoti baat yaadgaar ban jaati hai,', 'Teri saadgi hi toh mujhe sabse zyada bhaati hai'] },
+      { title: 'Sau Pannon Ka Raaz', tag: 'Poem', poem: ['Sau pannon ki kahaani ka haseen kissa tu hai,', 'Mere har lafz mein chhupa ek ehsaas tu hai,', 'Ek phool sambhaal kr rakha hai tere liye,', 'Uski har pankhudi mein ek paighaam hai tere liye...'] }
+    ];
+
+    const PAGES = {
+      1: POEMS[0],
+      2: { photoSlot: './image-2.jpeg' },
+      3: POEMS[1],
+      4: POEMS[2],
+      5: POEMS[3],
+      6: { photoSlot: './image-21.jpeg' },
+      7: POEMS[4],
+      8: POEMS[5],
+      9: { photoSlot: './image-1.jpeg' },
+      10: POEMS[6],
+      11: POEMS[7],
+      12: POEMS[8],
+      13: { photoSlot: './image-23.jpeg' },
+      14: POEMS[9],
+      15: { photoSlot: './image-20.jpeg' },
+      16: POEMS[10],
+      17: POEMS[11],
+      18: { photoSlot: './image43.jpg' },
+      19: POEMS[12],
+      20: POEMS[13],
+      21: POEMS[14],
+      22: { photoSlot: './image-3.jpeg' },
+      23: POEMS[15],
+      24: POEMS[16],
+      25: { photoSlot: './image-24.jpeg' },
+      26: POEMS[17],
+      27: { photoSlot: './image-22.jpeg' },
+      28: POEMS[18],
+      29: POEMS[19],
+      30: { photoSlot: './image42.jpg' },
+      31: POEMS[20],
+      32: POEMS[21],
+      33: { photoSlot: './image-28.jpeg' },
+      34: POEMS[22],
+      35: POEMS[23],
+      36: { photoSlot: './image-13.jpeg' },
+      37: POEMS[24],
+      38: { photoSlot: './image-5.jpeg' },
+      39: POEMS[25],
+      40: POEMS[26],
+      41: { photoSlot: './image-4.jpeg' },
+      42: POEMS[27],
+      43: POEMS[28],
+      44: { photoSlot: './image-7.jpeg' },
+      45: POEMS[29],
+      46: { photoSlot: './image41.jpg' },
+      47: POEMS[30],
+      48: POEMS[31],
+      49: { photoSlot: './image47.jpg' },
+      50: POEMS[32],
+      51: POEMS[33],
+      52: { photoSlot: './image-25.jpeg' },
+      53: POEMS[34],
+      54: { photoSlot: './image-18.jpeg' },
+      55: POEMS[35],
+      56: POEMS[36],
+      57: { photoSlot: './image-29.jpeg' },
+      58: POEMS[37],
+      59: POEMS[38],
+      60: { photoSlot: './image44.jpg' },
+      61: POEMS[39],
+      62: { photoSlot: './image-14.jpeg' },
+      63: POEMS[40],
+      64: POEMS[41],
+      65: { photoSlot: './image38.jpg' },
+      66: POEMS[42],
+      67: { photoSlot: './image33.jpg' },
+      68: POEMS[43],
+      69: POEMS[44],
+      70: { photoSlot: './image34.jpg' },
+      71: POEMS[45],
+      72: { photoSlot: './image-26.jpeg' },
+      73: POEMS[46],
+      74: POEMS[47],
+      75: { photoSlot: './image-9.jpeg' },
+      76: POEMS[48],
+      77: { photoSlot: './image35.jpg' },
+      78: POEMS[49],
+      79: { photoSlot: './image-6.jpeg' },
+      80: POEMS[50],
+      81: { photoSlot: './image-30.jpeg' },
+      82: POEMS[51],
+      83: { photoSlot: './image32.jpg' },
+      84: POEMS[52],
+      85: { photoSlot: './image-17.jpeg' },
+      86: POEMS[53],
+      87: { photoSlot: './image39.jpg' },
+      88: POEMS[54],
+      89: { photoSlot: './image36.jpg' },
+      90: POEMS[55],
+      91: { photoSlot: './image37.jpg' },
+      92: POEMS[56],
+      93: { photoSlot: './image-19.jpeg' },
+      94: POEMS[57],
+      95: { photoSlot: './image45.jpg' },
+      96: POEMS[58],
+      97: { photoSlot: './image46.jpg' },
+      98: { photoSlot: './image-31.jpeg' },
+      99: POEMS[59]
+    };
+
+    const BOOK_PAGES = PAGES;
+
+
+    const EMPTY_PAGE_IMAGES = {
+      'image-page2': 'image-page2',
+      'image-page3': 'image-page3',
+      'image-page4': 'image-page4',
+      'image-page5': 'image-page5',
+      'image-page6': 'image-page6',
+      'image-page7': 'image-page7',
+      'image-page8': 'image-page8',
+      'image-page9': 'image-page9',
+      'image-page10': 'image-page10',
+      'image-page11': 'image-page11',
+      'image-page12': 'image-page12',
+      'image-page13': 'image-page13',
+      'image-page14': 'image-page14',
+      'image-page15': 'image-page15',
+      'image-page16': 'image-page16',
+      'image-page17': 'image-page17',
+      'image-page18': 'image-page18',
+      'image-page19': 'image-page19',
+      'image-page20': 'image-page20',
+      'image-page21': 'image-page21',
+      'image-page22': 'image-page22',
+      'image-page23': 'image-page23',
+      'image-page24': 'image-page24',
+      'image-page25': 'image-page25',
+      'image-page26': 'image-page26',
+      'image-page27': 'image-page27',
+      'image-page28': 'image-page28',
+      'image-page29': 'image-page29',
+      'image-page30': 'image-page30',
+      'image-page31': 'image-page31',
+      'image-page32': 'image-page32',
+      'image-page33': 'image-page33',
+      'image-page34': 'image-page34',
+      'image-page35': 'image-page35',
+      'image-page36': 'image-page36',
+      'image-page37': 'image-page37',
+      'image-page38': 'image-page38',
+      'image-page39': 'image-page39',
+      'image-page40': 'image-page40',
+      'image-page41': 'image-page41',
+      'image-page42': 'image-page42',
+      'image-page43': 'image-page43',
+      'image-page44': 'image-page44',
+      'image-page45': 'image-page45',
+      'image-page46': 'image-page46',
+      'image-page47': 'image-page47',
+      'image-page48': 'image-page48',
+      'image-page49': 'image-page49',
+      'image-page50': 'image-page50',
+      'image-page51': 'image-page51',
+      'image-page52': 'image-page52',
+      'image-page53': 'image-page53',
+      'image-page54': 'image-page54',
+      'image-page55': 'image-page55',
+      'image-page56': 'image-page56',
+      'image-page57': 'image-page57',
+      'image-page58': 'image-page58',
+      'image-page59': 'image-page59',
+      'image-page60': 'image-page60',
+      'image-page61': 'image-page61',
+      'image-page62': 'image-page62',
+      'image-page63': 'image-page63',
+      'image-page64': 'image-page64',
+      'image-page65': 'image-page65',
+      'image-page66': 'image-page66',
+      'image-page67': 'image-page67',
+      'image-page68': 'image-page68',
+      'image-page69': 'image-page69',
+      'image-page70': 'image-page70',
+      'image-page71': 'image-page71',
+      'image-page72': 'image-page72',
+      'image-page73': 'image-page73',
+      'image-page74': 'image-page74',
+      'image-page75': 'image-page75',
+      'image-page76': 'image-page76',
+      'image-page77': 'image-page77',
+      'image-page78': 'image-page78',
+      'image-page79': 'image-page79',
+      'image-page80': 'image-page80',
+      'image-page81': 'image-page81',
+      'image-page82': 'image-page82',
+      'image-page83': 'image-page83',
+      'image-page84': 'image-page84',
+      'image-page85': 'image-page85',
+      'image-page86': 'image-page86',
+      'image-page87': 'image-page87',
+      'image-page88': 'image-page88',
+      'image-page89': 'image-page89',
+      'image-page90': 'image-page90',
+      'image-page91': 'image-page91',
+      'image-page92': 'image-page92',
+      'image-page93': 'image-page93',
+      'image-page94': 'image-page94',
+      'image-page95': 'image-page95',
+      'image-page96': 'image-page96',
+      'image-page97': 'image-page97',
+      'image-page98': 'image-page98',
+      'image-page99': 'image-page99'
+    };
+
+    function renderPoemSymbol(pageNum) {
+      const symbols = ['♥', '✿', '✦', '🦋', '🌙', '✉', '🎀', '🌷', '🍒'];
+      return `<div class="mx-auto mb-2 text-3xl text-rose-400">${symbols[pageNum % symbols.length]}</div>`;
+    }
+
+    function renderEmptyPageSlot(num) {
+      const pageEntry = PAGES[num];
+      const imgKey = (pageEntry && pageEntry.photoSlot) || `image-page${num}`;
+      const imgSrc = EMPTY_PAGE_IMAGES[imgKey] || imgKey;
+      return `
+        <div class="mx-auto flex h-full max-w-md flex-col items-center justify-center px-2">
+          <div class="relative w-full max-w-[330px] aspect-[4/4.3] overflow-hidden rounded-2xl border border-rose-200/80 bg-rose-50/50 shadow-md">
+            <img src="${imgSrc}" alt="Memory photo for page ${num}" class="h-full w-full object-cover" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden flex h-full w-full flex-col items-center justify-center p-6 text-center">
+              <p class="font-hand text-2xl text-rose-500">here I have to add pic</p>
+              <p class="mt-1 text-xs font-medium text-rose-400">${imgSrc}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    let currentPage = 1;
+    function renderBookPage(num) {
+      currentPage = Math.max(1, Math.min(100, num));
+      pageSlider.value = currentPage;
+      pageBadge.textContent = `Page ${currentPage} / 100`;
+      prevPageBtn.disabled = currentPage === 1;
+
+      bookPage.classList.remove('page-flip');
+      void bookPage.offsetWidth;
+      bookPage.classList.add('page-flip');
+
+      if (currentPage === 100) {
+        openFlowerFinale();
+        return;
+      }
+
+      const entry = PAGES[currentPage];
+      if (!entry || entry.addPicHere || entry.photoSlot || !Array.isArray(entry.poem)) {
+        pageTag.textContent = '';
+        pageContent.innerHTML = renderEmptyPageSlot(currentPage);
+        return;
+      }
+
+      pageTag.textContent = entry.tag || 'Poem';
+      const linesHtml = entry.poem.map((line) => `<p class="font-hand text-2xl sm:text-[26px] leading-snug text-rose-900">${line}</p>`).join('');
+      pageContent.innerHTML = `${renderPoemSymbol(currentPage)}<h2 class="font-serif-editorial text-xl sm:text-2xl text-rose-700 mb-3">${entry.title}</h2><div class="space-y-1.5 max-w-md mx-auto">${linesHtml}</div>`;
+    }
+
+    prevPageBtn.addEventListener('click', () => renderBookPage(currentPage - 1));
+    nextPageBtn.addEventListener('click', () => renderBookPage(currentPage + 1));
+    pageSlider.addEventListener('input', (e) => renderBookPage(parseInt(e.target.value, 10)));
+    jump100Btn.addEventListener('click', () => openFlowerFinale());
+
+    const LOVE_PHRASES = [
+      'ily', 'I love you', 'Te amo', 'Je t’aime', 'Ich liebe dich',
+      'Ti amo', '사랑해', '愛してる', 'Eu te amo', 'Mahal kita', 'Seni seviyorum',
+      'Main tumse pyaar karta hoon', 'Main tumse pyaar karti hoon', 'Tujhse pyaar hai',
+      'Aishiteru', 'Wo ai ni', 'Annyeonghaseyo saranghae', 'Te quiero', 'Ek het jou lief',
+      'Ndinokuda', 'Ana behibak', 'Ana bahebek', 'Ani ohev otach', 'Ani ohevet otcha',
+      'Kochaam cię', 'Miluji tě', 'Szeretlek', 'Te iubesc', 'Volim te', 'Te sakam',
+      'Të dua', 'S’agapo', 'Mina armastan sind', 'Es tevi mīlu', 'Aš tave myliu',
+      'Jeg elsker deg', 'Jag älskar dig', 'Jeg elsker dig', 'Rakastan sinua',
+      'Aloha au ia ‘oe', 'Ia ora na / Here au ia oe', 'Nga mihi / Aroha nui',
+      'Tēnā koe / Aroha', 'Kimi ga suki', 'Saranghaeyo', 'Yêu em', 'Chan rak khun',
+      'Saya cinta kamu', 'Aku cinta kamu', 'Mahal na mahal kita', 'Ina sonki',
+      'Ngiyakuthanda', 'Nakupenda', 'Kuzigirira', 'Mba’eichapa / Ahayhu',
+      'Ti vogliu beni', 'Je t’adore', 'Ti voglio bene', 'Do të dua', 'Men seni sevaman',
+      'Men seni jaqsı kóremen', 'Ya tebya lyublyu', 'Ya tebe kokhayu', 'Ja cię kocham',
+      'Mən səni sevirəm', 'Me miyav', 'Qaynat / Khoshom miyad', 'Döstum',
+      'Humbak / I love you', 'Aham tvam snehami', 'Nenu ninnu premistunnanu',
+      'Naan unnai kadhalikkiren', 'Njan ninne snehikkunnu', 'Mi amor', 'Mon amour'
+    ];
+
+    let tulipParticles = [];
+    let bgStars = [];
+    let ambientMotes = [];
+    let bloomStartTime = 0;
+    let animFrameId = null;
+    let rotY = 0;
+    let rotX = -0.06;
+    let isDragging = false;
+    let lastDragX = 0;
+    let lastDragY = 0;
+    let userZoom = 1.0;
+    let targetZoom = 1.0;
+    let bloomFinished = false;
+    let bloomPulse = 0;
+    let lastPulseBucket = -1;
+    let montagePanX = 0;
+    let montageTilt = 0;
+    let glowSprite = null;
+    const glowSpriteSize = 512;
+    let cachedW = 0;
+    let cachedH = 0;
+    const activePointers = new Map();
+    let lastPinchDist = null;
+    const MIN_ZOOM = 0.55;
+    const MAX_ZOOM = 2.85;
+    const BLOOM_DURATION = 15500;
+
+    function getGlowSprite() {
+      if (glowSprite) return glowSprite;
+      const c = document.createElement('canvas');
+      c.width = glowSpriteSize;
+      c.height = glowSpriteSize;
+      const g = c.getContext('2d');
+      const r = glowSpriteSize * 0.5;
+      const grad = g.createRadialGradient(r, r, 10, r, r, r);
+      grad.addColorStop(0, 'rgba(244, 114, 182, 0.34)');
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, glowSpriteSize, glowSpriteSize);
+      glowSprite = c;
+      return glowSprite;
+    }
+
+    function isFlowerActive() {
+      return !stageFlower.classList.contains('hidden-stage') && document.visibilityState === 'visible';
+    }
+
+    function startFlowerLoop() {
+      if (!animFrameId && isFlowerActive()) animFrameId = requestAnimationFrame(renderFlower);
+    }
+
+    function stopFlowerLoop() {
+      if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
+    }
+
+    function getTulipColor(v, isInner) {
+      if (v > 0.85) return isInner ? '#fce7f3' : '#fbcfe8';
+      if (v > 0.55) return isInner ? '#f472b6' : '#ec4899';
+      if (v > 0.25) return isInner ? '#ec4899' : '#db2777';
+      return '#be185d';
+    }
+
+    function resizeFlowerCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      cachedW = window.innerWidth;
+      cachedH = window.innerHeight;
+      flowerCanvas.width = Math.round(cachedW * dpr);
+      flowerCanvas.height = Math.round(cachedH * dpr);
+      flowerCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function buildTulipParticles() {
+      tulipParticles = [];
+      bgStars = [];
+      ambientMotes = [];
+      const w = cachedW || window.innerWidth;
+      const h = cachedH || window.innerHeight;
+
+      for (let i = 0; i < 60; i++) {
+        bgStars.push({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.6 + 0.4, phase: Math.random() * Math.PI * 2 });
+      }
+      for (let i = 0; i < 36; i++) {
+        ambientMotes.push({
+          x: Math.random() * w, y: Math.random() * h,
+          speed: 14 + Math.random() * 24, drift: (Math.random() - 0.5) * 28,
+          phase: Math.random() * Math.PI * 2, size: 10 + Math.random() * 6,
+          glyph: i % 3 === 0 ? '✦' : i % 3 === 1 ? '♥' : 'ily'
+        });
+      }
+
+      const stemHeight = 360;
+      const stemTopY = 5;
+      for (let i = 0; i < 180; i++) {
+        const t = i / 179;
+        const ty = stemTopY + stemHeight * (1 - t);
+        const curveX = Math.sin(t * Math.PI * 0.85) * 18 - 6;
+        tulipParticles.push({
+          tx: curveX + (Math.random() - 0.5) * 5.5, ty, tz: (Math.random() - 0.5) * 6,
+          sx: curveX + (Math.random() - 0.5) * 50, sy: stemTopY + stemHeight + 70, sz: (Math.random() - 0.5) * 50,
+          text: Math.random() < 0.35 ? 'ily' : LOVE_PHRASES[Math.floor(Math.random() * LOVE_PHRASES.length)],
+          color: t > 0.72 ? '#86efac' : t > 0.32 ? '#4ade80' : '#16a34a',
+          size: 7.5 + Math.random() * 2.4, phase: Math.random() * Math.PI * 2,
+          startAt: t * 0.24, invDuration: 1 / 0.14
+        });
+      }
+
+      const leaf = { side: 1, baseY: 365, height: 225, reach: 112, maxWidth: 34 };
+      for (let i = 0; i < 170; i++) {
+        const v = Math.random();
+        const u = (Math.random() - 0.5) * 2;
+        const widthProfile = Math.sin(Math.pow(v, 0.65) * Math.PI * 0.96) * (1 - Math.pow(v, 2.2) * 0.65);
+        tulipParticles.push({
+          tx: leaf.side * (Math.pow(v, 1.05) * leaf.reach + u * leaf.maxWidth * widthProfile * 0.45),
+          ty: leaf.baseY - v * leaf.height,
+          tz: u * leaf.maxWidth * widthProfile * 0.65 + Math.sin(v * Math.PI) * 10,
+          sx: 0, sy: leaf.baseY + 20, sz: 0,
+          text: Math.random() < 0.4 ? 'ily' : LOVE_PHRASES[Math.floor(Math.random() * LOVE_PHRASES.length)],
+          color: v > 0.72 ? '#86efac' : v > 0.32 ? '#4ade80' : '#16a34a',
+          size: 7.2 + Math.random() * 2.4, phase: Math.random() * Math.PI * 2,
+          startAt: 0.18 + v * 0.24, invDuration: 1 / 0.16
+        });
+      }
+
+      const baseCupY = 8;
+      const petals = [
+        { angle: Math.PI / 2, isInner: true, radius: 44, height: 158, flare: 0.9, width: 0.95 },
+        { angle: (Math.PI * 7) / 6, isInner: true, radius: 44, height: 154, flare: 0.88, width: 0.92 },
+        { angle: (Math.PI * 11) / 6, isInner: true, radius: 44, height: 154, flare: 0.88, width: 0.92 },
+        { angle: 0, isInner: false, radius: 68, height: 146, flare: 1.38, width: 0.98 },
+        { angle: Math.PI, isInner: false, radius: 68, height: 146, flare: 1.38, width: 0.98 },
+        { angle: -Math.PI / 2, isInner: false, radius: 58, height: 150, flare: 1.22, width: 0.95 }
+      ];
+
+      petals.forEach((petal, pIdx) => {
+        const perPetal = petal.isInner ? 130 : 145;
+        const cosA = Math.cos(petal.angle);
+        const sinA = Math.sin(petal.angle);
+        for (let i = 0; i < perPetal; i++) {
+          const v = Math.pow(Math.random(), 0.85);
+          const rawU = (Math.random() - 0.5) * 2;
+          const isRim = Math.random() < 0.28;
+          const u = isRim ? (rawU > 0 ? 0.95 : -0.95) : rawU;
+          const outerCurve = Math.pow(v, 0.78);
+          const innerCurve = Math.sin(Math.pow(v, 0.68) * Math.PI * 0.82);
+          const localR = 8 + petal.radius * (petal.isInner ? innerCurve : outerCurve) * petal.flare;
+          const tipPinch = 1 - Math.pow(v, 2.2) * (petal.isInner ? 0.48 : 0.72);
+          const halfWidth = (petal.isInner ? 44 : 46) * petal.width * Math.sin(Math.pow(v, 0.55) * Math.PI) * tipPinch;
+          const cupDepth = (1 - u * u) * (petal.isInner ? 16 : 12);
+          const localX = localR + cupDepth;
+          const localZ = u * halfWidth;
+
+          const tx = localX * cosA - localZ * sinA;
+          const tz = localX * sinA + localZ * cosA;
+          const ty = baseCupY - v * petal.height + (u * u) * 9 * v;
+
+          tulipParticles.push({
+            tx, ty, tz,
+            sx: tx * 0.2 + (Math.random() - 0.5) * 80, sy: baseCupY + 35, sz: tz * 0.2 + (Math.random() - 0.5) * 80,
+            text: isRim && Math.random() < 0.42 ? '✦' : (Math.random() < 0.4 ? 'ily' : LOVE_PHRASES[Math.floor(Math.random() * LOVE_PHRASES.length)]),
+            color: isRim && v > 0.55 ? '#fff0f6' : getTulipColor(v, petal.isInner),
+            size: 8.2 + Math.random() * 3.4, phase: Math.random() * Math.PI * 2,
+            startAt: (petal.isInner ? 0.34 : 0.48) + v * 0.26 + (pIdx % 3) * 0.03, invDuration: 1 / 0.22
+          });
+        }
+      });
+    }
+
+    function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+    function getMontageZoom(p) {
+      if (prefersReducedMotion) return 1.0;
+      if (p < 0.18) return 0.86 + 0.24 * easeOutCubic(p / 0.18);
+      if (p < 0.36) return 1.10 + 0.48 * easeOutCubic((p - 0.18) / 0.18);
+      if (p < 0.58) return 1.58 + 0.58 * easeOutCubic((p - 0.36) / 0.22);
+      if (p < 0.78) return 2.16 - 0.26 * easeOutCubic((p - 0.58) / 0.20);
+      return 1.90 - 0.90 * easeOutCubic((p - 0.78) / 0.22);
+    }
+    function getMontageFocusY(p) {
+      if (prefersReducedMotion) return 0.34;
+      if (p < 0.18) return 0.62 - 0.08 * easeOutCubic(p / 0.18);
+      if (p < 0.36) return 0.54 - 0.16 * easeOutCubic((p - 0.18) / 0.18);
+      if (p < 0.60) return 0.34 - 0.06 * Math.sin(((p - 0.36) / 0.24) * Math.PI);
+      if (p < 0.80) return 0.30;
+      return 0.30 + 0.04 * easeOutCubic((p - 0.80) / 0.20);
+    }
+    function getMontagePanX(p, w) {
+      if (prefersReducedMotion || p >= 1) return 0;
+      if (p < 0.18) return -w * 0.04 * (1 - easeOutCubic(p / 0.18));
+      if (p < 0.36) return w * 0.07 * Math.sin(((p - 0.18) / 0.18) * Math.PI);
+      if (p < 0.62) return -w * 0.05 * Math.sin(((p - 0.36) / 0.26) * Math.PI);
+      return w * 0.03 * Math.sin(((p - 0.62) / 0.38) * Math.PI);
+    }
+
+    function updateBloomPhaseUi(progress) {
+      if (progress >= 1) {
+        if (!bloomFinished) { bloomFinished = true; targetZoom = 1.0; bloomPulse = 0.85; }
+        flowerHint.textContent = '';
+        return;
+      }
+      bloomFinished = false;
+      const beatBucket = progress < 0.18 ? 0 : progress < 0.36 ? 1 : progress < 0.58 ? 2 : progress < 0.78 ? 3 : 4;
+      if (beatBucket !== lastPulseBucket) { lastPulseBucket = beatBucket; bloomPulse = beatBucket === 2 ? 0.9 : 0.45; }
+      flowerHint.textContent = '';
+    }
+
+    function renderFlower(now) {
+      animFrameId = null;
+      if (!isFlowerActive()) return;
+
+      const w = cachedW || window.innerWidth;
+      const h = cachedH || window.innerHeight;
+      const progress = prefersReducedMotion ? 1 : Math.min(1, (now - bloomStartTime) / BLOOM_DURATION);
+      updateBloomPhaseUi(progress);
+
+      const desiredZoom = bloomFinished ? targetZoom : (targetZoom !== 1.0 ? targetZoom : getMontageZoom(progress));
+      userZoom += (desiredZoom - userZoom) * 0.095;
+      bloomPulse *= 0.92;
+
+      const targetPanX = getMontagePanX(progress, w);
+      montagePanX += (targetPanX - montagePanX) * 0.08;
+      const targetTilt = progress < 1 && !prefersReducedMotion ? Math.sin(progress * Math.PI * 3.5) * 0.045 : 0;
+      montageTilt += (targetTilt - montageTilt) * 0.08;
+
+      const cx = w * 0.5 + montagePanX;
+      const cy = h * getMontageFocusY(progress);
+      flowerCtx.clearRect(0, 0, w, h);
+
+      const sprite = getGlowSprite();
+      const pulseBoost = 1 + bloomPulse * 0.28;
+      const glowSize = glowSpriteSize * (0.65 + 0.35 * progress) * Math.min(1.65, Math.max(0.7, userZoom * 0.85)) * pulseBoost;
+      flowerCtx.globalAlpha = Math.min(1, (0.85 + bloomPulse * 0.22) * progress);
+      flowerCtx.drawImage(sprite, cx - glowSize * 0.5, cy - 40 - glowSize * 0.5, glowSize, glowSize);
+
+      flowerCtx.globalAlpha = 0.65;
+      flowerCtx.fillStyle = '#ffe4f0';
+      for (let i = 0; i < bgStars.length; i++) {
+        const s = bgStars[i];
+        flowerCtx.beginPath();
+        flowerCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        flowerCtx.fill();
+      }
+
+      if (!isDragging && !prefersReducedMotion) rotY += bloomFinished ? 0.0028 : 0.0095;
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX + montageTilt), sinX = Math.sin(rotX + montageTilt);
+      const fov = 760;
+      const scaleFit = Math.min(0.95, Math.max(0.52, Math.min(w, h) / 680)) * userZoom;
+
+      const projected = [];
+      for (let i = 0; i < tulipParticles.length; i++) {
+        const p = tulipParticles[i];
+        let e = 1;
+        if (!prefersReducedMotion) {
+          const localT = (progress - p.startAt) * p.invDuration;
+          if (localT <= 0) continue;
+          e = localT >= 1 ? 1 : easeOutCubic(localT);
+        }
+        const x0 = p.sx + (p.tx - p.sx) * e;
+        const y0 = p.sy + (p.ty - p.sy) * e;
+        const z0 = p.sz + (p.tz - p.sz) * e;
+        const rx = x0 * cosY - z0 * sinY;
+        const rz1 = x0 * sinY + z0 * cosY;
+        const ry = y0 * cosX - rz1 * sinX;
+        const rz = y0 * sinX + rz1 * cosX;
+        const depth = fov / (fov + rz + 260);
+        const fontPx = Math.max(5, Math.min(36, Math.round(p.size * depth * scaleFit)));
+        projected.push({ x: cx + rx * depth * scaleFit, y: cy + ry * depth * scaleFit, z: rz, fontPx, p });
+      }
+
+      projected.sort((a, b) => b.z - a.z);
+      flowerCtx.textAlign = 'center';
+      flowerCtx.textBaseline = 'middle';
+      flowerCtx.globalAlpha = 0.92;
+      for (let i = 0; i < projected.length; i++) {
+        const item = projected[i];
+        flowerCtx.fillStyle = item.p.color;
+        flowerCtx.font = `600 ${item.fontPx}px 'Inter', sans-serif`;
+        flowerCtx.fillText(item.p.text, item.x, item.y);
+      }
+      flowerCtx.globalAlpha = 1;
+      startFlowerLoop();
+    }
+
+    function openFlowerFinale() {
+      stageBook.classList.add('hidden-stage');
+      stageFlower.classList.remove('hidden-stage');
+      resizeFlowerCanvas();
+      buildTulipParticles();
+      bloomFinished = false;
+      lastPulseBucket = -1;
+      bloomPulse = 0.7;
+      montagePanX = 0;
+      montageTilt = 0;
+      targetZoom = 1.0;
+      userZoom = 0.86;
+      bloomStartTime = performance.now();
+      stopFlowerLoop();
+      startFlowerLoop();
+    }
+
+    replayBloomBtn.addEventListener('click', () => {
+      bloomFinished = false;
+      lastPulseBucket = -1;
+      bloomPulse = 0.7;
+      montagePanX = 0;
+      montageTilt = 0;
+      targetZoom = 1.0;
+      userZoom = 0.86;
+      bloomStartTime = performance.now();
+      startFlowerLoop();
+    });
+    zoomInBtn.addEventListener('click', () => { targetZoom = Math.min(MAX_ZOOM, Number((targetZoom + 0.35).toFixed(2))); startFlowerLoop(); });
+    zoomOutBtn.addEventListener('click', () => { targetZoom = Math.max(MIN_ZOOM, Number((targetZoom - 0.35).toFixed(2))); startFlowerLoop(); });
+    backToBookBtn.addEventListener('click', () => {
+      stopFlowerLoop();
+      stageFlower.classList.add('hidden-stage');
+      stageBook.classList.remove('hidden-stage');
+      renderBookPage(99);
+    });
+
+    flowerCanvas.addEventListener('pointerdown', (e) => {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size === 1) { isDragging = true; lastDragX = e.clientX; lastDragY = e.clientY; lastPinchDist = null; }
+      else if (activePointers.size === 2) {
+        isDragging = false;
+        const pts = Array.from(activePointers.values());
+        lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      }
+      flowerCanvas.setPointerCapture(e.pointerId);
+    });
+    flowerCanvas.addEventListener('pointermove', (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        if (lastPinchDist && dist > 0) targetZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZoom * (dist / lastPinchDist)));
+        lastPinchDist = dist;
+        return;
+      }
+      if (!isDragging) return;
+      rotY += (e.clientX - lastDragX) * 0.009;
+      rotX = Math.max(-1.1, Math.min(0.95, rotX + (e.clientY - lastDragY) * 0.006));
+      lastDragX = e.clientX;
+      lastDragY = e.clientY;
+    });
+    function releasePointer(e) {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) lastPinchDist = null;
+      if (activePointers.size === 0) isDragging = false;
+    }
+    flowerCanvas.addEventListener('pointerup', releasePointer);
+    flowerCanvas.addEventListener('pointercancel', releasePointer);
+    flowerCanvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      targetZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Number((targetZoom + (e.deltaY < 0 ? 0.18 : -0.18)).toFixed(2))));
+      startFlowerLoop();
+    }, { passive: false });
+
+    window.addEventListener('resize', () => {
+      if (!stageFlower.classList.contains('hidden-stage')) {
+        resizeFlowerCanvas();
+        buildTulipParticles();
+      }
+    });
+
+    const clickBurstLayer = document.getElementById('click-burst-layer');
+    window.addEventListener('pointerdown', (e) => {
+      if (prefersReducedMotion) return;
+      const ring = document.createElement('span');
+      ring.className = 'click-ring';
+      ring.style.left = `${e.clientX}px`;
+      ring.style.top = `${e.clientY}px`;
+      clickBurstLayer.appendChild(ring);
+      ring.addEventListener('animationend', () => ring.remove(), { once: true });
+    }, { passive: true });
+  </script>
+</body>
+</html>
